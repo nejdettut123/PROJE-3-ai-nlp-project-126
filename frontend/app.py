@@ -10,6 +10,69 @@ load_dotenv()
 
 st.set_page_config(page_title="NLP Metin Analizi", page_icon="🤖", layout="wide")
 
+st.markdown("""
+<style>
+[data-testid="stAppViewContainer"] {
+    background: linear-gradient(135deg, #fffdf5 0%, #fff7d6 100%);
+}
+[data-testid="stHeader"] { background: transparent; }
+.block-container {
+    max-width: 1180px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+.hero {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    border-radius: 22px;
+    padding: 2rem 2.2rem;
+    color: white;
+    box-shadow: 0 16px 36px rgba(180, 83, 9, 0.18);
+    margin-bottom: 1.5rem;
+}
+.hero h1 { color: white; margin: 0; font-size: 2.25rem; }
+.hero p { color: #fffbeb; margin: 0.45rem 0 0; font-size: 1.05rem; }
+.editor-card, .result-card {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #fde68a;
+    border-radius: 18px;
+    padding: 1.35rem;
+    box-shadow: 0 10px 28px rgba(120, 53, 15, 0.08);
+}
+[data-testid="stTextArea"] textarea {
+    border: 1.5px solid #f59e0b;
+    border-radius: 12px;
+    background: #fffef9;
+}
+[data-testid="stButton"] button {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    color: #422006;
+    border: 0;
+    border-radius: 10px;
+    font-weight: 700;
+    min-height: 48px;
+    box-shadow: 0 8px 18px rgba(245, 158, 11, 0.22);
+}
+[data-testid="stMetric"] {
+    background: #fff;
+    border: 1px solid #fde68a;
+    border-radius: 14px;
+    padding: 1rem;
+}
+[data-testid="stProgress"] > div > div > div > div { background: #f59e0b; }
+.keyword-chip {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+    border-radius: 999px;
+    padding: 0.38rem 0.75rem;
+    margin: 0.22rem;
+    font-weight: 600;
+}
+.footer { text-align: center; color: #a16207; margin-top: 2.5rem; font-size: 0.85rem; }
+</style>
+""", unsafe_allow_html=True)
+
 try:
     API_URL = st.secrets["API_URL"].rstrip("/")
 except (KeyError, FileNotFoundError):
@@ -50,34 +113,57 @@ def analyze_text(text: str):
         return fallback_analyze(text), False
 
 
-st.title("🤖 NLP Metin Analizi")
-st.caption("Duygu analizi, kelime sayımı ve anahtar kelime çıkarımı")
+st.markdown("""
+<div class="hero">
+  <h1>🤖 NLP Metin Analizi</h1>
+  <p>Metninizin duygu durumunu, kelime yoğunluğunu ve anahtar temalarını profesyonelce analiz edin.</p>
+</div>
+""", unsafe_allow_html=True)
 
-text = st.text_area("Analiz edilecek metni girin", height=220, max_chars=10000, placeholder="Örneğin: Bu proje harika ve çok başarılı!")
+left, right = st.columns([1.45, 1], gap="large")
 
-col1, col2 = st.columns([1, 4])
-with col1:
-    analyze_clicked = st.button("Analiz Et", type="primary", use_container_width=True)
+with left:
+    st.markdown('<div class="editor-card">', unsafe_allow_html=True)
+    text = st.text_area("Analiz edilecek metni girin", height=240, max_chars=10000, placeholder="Örneğin: Bu proje harika, hızlı ve kullanımı çok kolay!")
+    analyze_clicked = st.button("Analizi Başlat", type="primary", use_container_width=True)
+    st.markdown('</div>', unsafe_allow_html=True)
 
-if analyze_clicked:
-    if not text.strip():
-        st.warning("Lütfen analiz için bir metin girin.")
-    else:
-        with st.spinner("Metin analiz ediliyor..."):
-            result, api_available = analyze_text(text)
+with right:
+    st.markdown('<div class="result-card">', unsafe_allow_html=True)
+    st.subheader("Analiz Özeti")
 
-        if not api_available:
-            st.info("Backend kullanılamadı; yerel güvenli analiz modülü çalıştı.")
-
-        label = {"positive": "Olumlu", "negative": "Olumsuz", "neutral": "Nötr"}.get(result["sentiment"], result["sentiment"])
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Duygu", label)
-        c2.metric("Güven", f"{result['confidence'] * 100:.0f}%")
-        c3.metric("Kelime Sayısı", result["word_count"])
-
-        st.progress(min(result["confidence"], 1.0), text="Analiz güveni")
-        if result["keywords"]:
-            st.subheader("Anahtar kelimeler")
-            st.write(" • ".join(result["keywords"]))
+    if analyze_clicked:
+        if not text.strip():
+            st.warning("Lütfen analiz için bir metin girin.")
         else:
-            st.caption("Bu metin için belirgin anahtar kelime bulunamadı.")
+            with st.spinner("Metin profesyonel olarak analiz ediliyor..."):
+                result, api_available = analyze_text(text)
+
+            if not api_available:
+                st.info("Backend çevrimdışı; güvenli yerel analiz modu kullanıldı.")
+
+            label = {"positive": "Olumlu", "negative": "Olumsuz", "neutral": "Nötr"}.get(result["sentiment"], result["sentiment"])
+            c1, c2 = st.columns(2)
+            c1.metric("Duygu", label)
+            c2.metric("Güven", f"{result['confidence'] * 100:.0f}%")
+
+            m1, m2 = st.columns(2)
+            m1.metric("Kelime", result["word_count"])
+            m2.metric("Karakter", result["character_count"])
+
+            st.progress(min(result["confidence"], 1.0), text="Analiz güveni")
+            if result["keywords"]:
+                st.markdown("**Anahtar temalar**")
+                chips = "".join(f'<span class="keyword-chip">{keyword}</span>' for keyword in result["keywords"])
+                st.markdown(chips, unsafe_allow_html=True)
+            else:
+                st.caption("Bu metin için belirgin anahtar tema bulunamadı.")
+    else:
+        st.caption("Sonuçları görmek için metninizi girip analizi başlatın.")
+        c1, c2 = st.columns(2)
+        c1.metric("Duygu", "—")
+        c2.metric("Güven", "—")
+
+    st.markdown('</div>', unsafe_allow_html=True)
+
+st.markdown('<div class="footer">AI NLP Analiz Sistemi • Profesyonel Metin Asistanı</div>', unsafe_allow_html=True)

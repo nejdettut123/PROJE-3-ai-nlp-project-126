@@ -7,8 +7,8 @@ port = 8501
 gatherUsageStats = false
 
 [theme]
-primaryColor = "#6366F1"
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F3F4F6"
-textColor = "#111827"
+primaryColor = "#F59E0B"
+backgroundColor = "#FFFDF5"
+secondaryBackgroundColor = "#FEF3C7"
+textColor = "#422006"
 font = "sans serif"
